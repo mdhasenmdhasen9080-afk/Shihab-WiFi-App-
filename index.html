@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shihab Area Wi-Fi Network</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* সাইবার/হ্যাকার থিম কালার */
+            --primary-color: #00f2fe; /* সাইবার ব্লু */
+            --secondary-color: #00ff41; /* ম্যাট্রিক্স গ্রিন */
+            --bg-color: #020202; /* গাঢ় কালো */
+            --card-bg: rgba(10, 15, 10, 0.75); /* কালো গ্লাস */
+            --text-color: #e0e0e0;
+            --text-light: #a0a0a0;
+            --success: #00ff41;
+            --danger: #ff3333;
+            --border-glow: 1px solid rgba(0, 255, 65, 0.2);
+            --neon-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ১. সাইবার গ্রিড প্যাটার্ন */
+        body {
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px; 
+        }
+
+        /* ২. মুভিং গ্লো ইফেক্ট */
+        body::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, rgba(0, 0, 0, 0) 60%);
+            animation: moveBackground 15s infinite alternate linear;
+            z-index: -2; pointer-events: none;
+        }
+        @keyframes moveBackground { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ৩. স্ক্রিন স্ক্যানলাইন */
+        body::after {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 1000; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        /* ================= নতুন: বুট স্ক্রিন ================= */
+        #boot-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .boot-logo-container {
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            padding: 5px;
+            border: 2px dashed var(--primary-color);
+            box-shadow: 0 0 30px var(--primary-color);
+            animation: spin 10s linear infinite;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .boot-img {
+            width: 100%; height: 100%; object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--secondary-color);
+            position: relative; z-index: 2;
+        }
+
+        .boot-logo-container::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(to bottom, transparent 40%, rgba(0, 242, 254, 0.4) 50%, transparent 60%);
+            background-size: 100% 200%;
+            animation: scanImage 2s linear infinite;
+            z-index: 3;
+        }
+
+        @keyframes scanImage {
+            0% { background-position: 0% -100%; }
+            100% { background-position: 0% 200%; }
+        }
+
+        .boot-text {
+            color: var(--primary-color); font-size: 1.2rem; letter-spacing: 3px;
+            margin-bottom: 15px; text-transform: uppercase; font-weight: bold;
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .progress-container {
+            width: 80%; max-width: 300px; height: 6px;
+            background: #111; border: 1px solid #333;
+            border-radius: 3px; overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .progress-bar {
+            height: 100%; width: 0%;
+            background: var(--secondary-color);
+            box-shadow: 0 0 10px var(--secondary-color);
+            transition: width 0.1s linear;
+        }
+
+        .percentage {
+            margin-top: 10px; font-size: 1.5rem; font-weight: bold; color: var(--secondary-color);
+            font-family: monospace; text-shadow: 0 0 5px var(--secondary-color);
+        }
+
+        .loading-status {
+            margin-top: 5px; font-size: 0.8rem; color: var(--text-light); letter-spacing: 1px;
+            min-height: 15px;
+        }
+
+        /* === লক স্ক্রিন === */
+        #lock-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 2, 0, 0.95); 
+            display: none; 
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: transform 0.5s ease-in-out;
+            backdrop-filter: blur(8px);
+        }
+        .lock-card {
+            background: rgba(5, 10, 5, 0.9); 
+            border: 1px solid var(--secondary-color);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.15);
+            padding: 40px 30px; text-align: center;
+            width: 90%; max-width: 350px;
+            position: relative;
+        }
+        .lock-card::after { content: ''; position: absolute; top: -1px; left: -1px; width: 15px; height: 15px; border-top: 2px solid var(--primary-color); border-left: 2px solid var(--primary-color); }
+        .lock-card::before { content: ''; position: absolute; bottom: -1px; right: -1px; width: 15px; height: 15px; border-bottom: 2px solid var(--primary-color); border-right: 2px solid var(--primary-color); }
+
+        .lock-icon { font-size: 4rem; color: var(--secondary-color); margin-bottom: 20px; text-shadow: 0 0 10px var(--secondary-color); animation: glitch 3s infinite; }
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 0 red, -2px 0 0 blue; transform: skew(0deg); } 
+            5% { text-shadow: 2px 0 0 red, -2px 0 0 blue; transform: skew(0deg); }
+            6% { text-shadow: -2px 0 0 red, 2px 0 0 blue; transform: skew(10deg); }
+            7% { text-shadow: 2px 0 0 red, -2px 0 0 blue; transform: skew(-10deg); }
+            8% { text-shadow: none; transform: skew(0deg); }
+            100% { text-shadow: none; transform: skew(0deg); }
+        }
+        
+        .lock-title { color: var(--primary-color); font-size: 1.6rem; margin-bottom: 25px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 5px var(--primary-color); }
+        .input-group { position: relative; margin-bottom: 25px; }
+        .pass-input {
+            width: 100%; padding: 16px 20px; padding-right: 50px;
+            border: 1px solid #333; background: rgba(0, 0, 0, 0.8); font-size: 1.1rem; text-align: center;
+            outline: none; transition: all 0.3s; color: var(--secondary-color);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .pass-input:focus { border-color: var(--secondary-color); box-shadow: 0 0 15px rgba(0, 255, 65, 0.2), inset 0 0 10px rgba(0,0,0,0.8); }
+        .toggle-pass { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--secondary-color); cursor: pointer; }
+        
+        .unlock-btn {
+            background: transparent; color: var(--secondary-color); 
+            border: 1px solid var(--secondary-color);
+            width: 100%; padding: 16px; font-size: 1.1rem;
+            font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s;
+            box-shadow: 0 0 5px rgba(0, 255, 65, 0.1);
+        }
+        .unlock-btn:hover { background: rgba(0, 255, 65, 0.1); color: #fff; box-shadow: 0 0 20px rgba(0, 255, 65, 0.4); text-shadow: 0 0 5px white; }
+        .error-msg { color: var(--danger); margin-top: 15px; font-size: 0.9rem; height: 20px; opacity: 0; transition: opacity 0.3s; font-weight: bold; text-transform: uppercase; }
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } 100% { transform: translateX(0); }
+        }
+
+        /* === মেইন অ্যাপ === */
+        #main-app { display: none; height: 100%; flex-direction: column; position: relative; z-index: 10; }
+        header {
+            background: rgba(0, 0, 0, 0.85); border-bottom: 1px solid var(--primary-color);
+            padding: 15px 20px; text-align: center; color: white; z-index: 10; flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+            backdrop-filter: blur(5px);
+        }
+        header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 1px; text-shadow: 0 0 8px var(--primary-color); }
+        main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 0 90px 0; position: relative; }
+
+        /* === অ্যাড কন্টেইনার === */
+        .ad-container {
+            background: rgba(0, 0, 0, 0.9); border-bottom: 1px solid #333; width: 100%; margin-bottom: 0px; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); overflow: hidden; position: relative; z-index: 20;
+        }
+        .ad-scroll-wrapper { width: 100%; height: 100%; overflow-x: auto; display: flex; align-items: center; padding: 10px; scrollbar-width: none; }
+        .ad-scroll-wrapper::-webkit-scrollbar { display: none; }
+        #ad-slot { min-width: 100%; display: flex; justify-content: center; align-items: center; height: 100%; }
+        #ad-slot iframe { max-width: none !important; }
+        .ad-label { position: absolute; top: 2px; left: 5px; font-size: 0.6rem; color: var(--secondary-color); background: rgba(0,0,0,0.9); padding: 2px 5px; border: 1px solid var(--secondary-color); z-index: 5; letter-spacing: 1px; }
+
+        /* === সার্চবার (স্টিকি) === */
+        .search-wrapper {
+            position: sticky; top: 0; z-index: 15; 
+            background: rgba(0, 0, 0, 0.95); 
+            padding: 15px 20px; 
+            border-bottom: 1px solid #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        .search-box {
+            position: relative;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--primary-color);
+            box-shadow: inset 0 0 10px rgba(0, 242, 254, 0.1);
+        }
+        .search-box:focus-within { box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); border-color: var(--secondary-color); }
+        .search-input {
+            width: 100%;
+            padding: 14px 50px 14px 25px;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--primary-color);
+            outline: none;
+            text-shadow: 0 0 2px var(--primary-color);
+        }
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        /* === লিস্ট এবং কার্ড === */
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s ease-in-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title {
+            margin-bottom: 15px; font-size: 1.1rem; color: var(--primary-color);
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #333; padding-bottom: 5px;
+        }
+        .result-count { font-size: 0.9rem; background: rgba(0, 255, 65, 0.1); padding: 2px 8px; border: 1px solid var(--secondary-color); color: var(--secondary-color); box-shadow: 0 0 5px var(--secondary-color); }
+
+        .wifi-list { list-style: none; }
+        .wifi-item {
+            background: var(--card-bg); border: 1px solid #333; border-left: 3px solid var(--secondary-color);
+            padding: 16px 20px; margin-bottom: 15px;
+            display: flex; align-items: center; justify-content: space-between; 
+            cursor: pointer; transition: all 0.3s;
+            backdrop-filter: blur(3px);
+        }
+        .wifi-item:hover { border-color: var(--primary-color); background: rgba(10, 20, 10, 0.9); box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); transform: translateX(5px); }
+        .wifi-item:active { transform: scale(0.98); }
+        
+        .wifi-info { display: flex; align-items: center; gap: 15px; }
+        .wifi-icon { font-size: 1.5rem; color: var(--primary-color); text-shadow: 0 0 5px var(--primary-color); }
+        .wifi-name { font-weight: 600; font-size: 1.1rem; letter-spacing: 0.5px; }
+        .view-btn { 
+            background: rgba(0, 242, 254, 0.1); color: var(--primary-color); border: 1px solid var(--primary-color); 
+            padding: 8px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; 
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .view-btn:hover { background: var(--primary-color); color: black; box-shadow: 0 0 10px var(--primary-color); }
+
+        /* === হ্যাকার প্রোফাইল ডিজাইন === */
+        .profile-container { padding-bottom: 20px; }
+
+        .profile-card {
+            background: rgba(5, 5, 5, 0.9); 
+            border: 1px solid var(--primary-color);
+            padding: 40px 20px 30px; 
+            text-align: center; 
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .profile-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--secondary-color); opacity: 0.7;
+            animation: scanline 2.5s linear infinite;
+            box-shadow: 0 0 15px var(--secondary-color);
+            z-index: 0;
+        }
+        @keyframes scanline { 0% { top: -10%; opacity: 0; } 50% { opacity: 1; } 100% { top: 110%; opacity: 0; } }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 25px;
+            z-index: 1;
+        }
+        
+        .avatar-ring {
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            border: 2px dashed var(--secondary-color);
+            animation: spin 10s linear infinite;
+        }
+
+        .avatar {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+            position: relative; z-index: 2;
+            filter: grayscale(30%) contrast(1.2);
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .profile-name { font-size: 1.5rem; font-weight: 700; color: var(--primary-color); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 1; text-shadow: 0 0 8px var(--primary-color); }
+        .profile-role {
+            display: inline-block;
+            background: transparent; color: var(--secondary-color); padding: 4px 15px; border: 1px solid var(--secondary-color);
+            font-size: 0.85rem; font-weight: 600; margin-bottom: 25px;
+            position: relative; z-index: 1; text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            color: var(--success); font-weight: 600; font-size: 0.9rem;
+            background: rgba(0, 255, 65, 0.1); padding: 5px 15px;
+            border: 1px solid var(--success); width: fit-content; margin: 0 auto 25px;
+            position: relative; z-index: 1;
+        }
+        .status-dot {
+            width: 8px; height: 8px; background-color: var(--success);
+            border-radius: 50%; box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 65, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 65, 0); }
+        }
+
+        .stats { display: flex; justify-content: space-around; margin-top: 30px; border-top: 1px solid #333; padding-top: 25px; position: relative; z-index: 1; }
+        .stat-box h3 { font-size: 1.6rem; color: white; font-weight: 700; margin-bottom: 5px; text-shadow: 0 0 5px white; }
+        .stat-box p { font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
+        
+        .logout-btn {
+            background: transparent; color: var(--danger); border: 1px solid var(--danger);
+            padding: 12px; margin-top: 25px; width: 100%; font-weight: 700; cursor: pointer;
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .logout-btn:hover { background: var(--danger); color: black; box-shadow: 0 0 20px var(--danger); }
+
+        /* === নতুন: ফিডব্যাক বাটন === */
+        .feedback-btn-wrapper { margin-top: 15px; width: 100%; position: relative; z-index: 1; }
+        .feedback-btn {
+            background: rgba(255, 255, 255, 0.05); color: var(--text-color); border: 1px solid var(--text-light);
+            padding: 10px; width: 100%; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            position: relative; overflow: hidden;
+        }
+        .feedback-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--primary-color); color: var(--primary-color); }
+        .feedback-count { background: var(--primary-color); color: black; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+        /* মডাল */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95);
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
+            opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(5px);
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: rgba(5, 10, 5, 0.98); border: 1px solid var(--secondary-color); width: 90%; max-width: 360px; padding: 30px; text-align: center;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.2);
+            transform: scale(0.8); transition: transform 0.3s;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        .modal-overlay.open .modal-content { transform: scale(1); }
+
+        .comment-input {
+            width: 100%; padding: 15px; background: rgba(0,0,0,0.8); border: 1px solid var(--primary-color);
+            color: var(--primary-color); font-family: inherit; resize: none; height: 100px; outline: none;
+        }
+        .comment-input:focus { box-shadow: 0 0 10px rgba(0, 242, 254, 0.2); }
+        
+        .password-display {
+            background: black; border: 1px dashed var(--secondary-color); padding: 15px;
+            font-size: 1.6rem; font-weight: bold; color: var(--secondary-color); letter-spacing: 2px; margin: 20px 0; 
+            user-select: all; word-break: break-all;
+            box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.2); text-shadow: 0 0 5px var(--secondary-color);
+        }
+        .copy-btn {
+            background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); padding: 14px;
+            font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .copy-btn:hover { background: var(--primary-color); color: black; box-shadow: 0 0 15px var(--primary-color); }
+        .send-btn {
+            background: var(--secondary-color); color: black; border: none; padding: 14px;
+            font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .send-btn:hover { box-shadow: 0 0 15px var(--secondary-color); }
+        .close-btn { background: none; border: none; color: #666; cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
+        .close-btn:hover { color: white; }
+
+        /* বটম নেভিগেশন */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(0,0,0,0.95); border-top: 1px solid #333; display: flex;
+            justify-content: space-around; padding: 10px 0 20px 0; z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #555; cursor: pointer; transition: color 0.3s; width: 50%; }
+        .nav-item i { font-size: 1.5rem; margin-bottom: 4px; transition: transform 0.2s; }
+        .nav-item.active { color: var(--secondary-color); text-shadow: 0 0 8px var(--secondary-color); }
+        .nav-item.active i { transform: translateY(-2px); }
+
+        /* লোডার */
+        .loader { display: none; text-align: center; margin-top: 30px; color: var(--secondary-color); }
+        .loader i { font-size: 2rem; animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body>
+
+    <!-- নতুন বুট স্ক্রিন -->
+    <div id="boot-screen">
+        <div class="boot-logo-container">
+            <img src="https://i.postimg.cc/0ybVgG2k/IMG-20260131-172307.jpg" alt="System Logo" class="boot-img">
+        </div>
+        <div class="boot-text">INITIALIZING SYSTEM...</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="percentage" id="percentageText">0%</div>
+        <div class="loading-status" id="loadingStatus">CHECKING INTEGRITY...</div>
+    </div>
+
+    <!-- লক স্ক্রিন -->
+    <div id="lock-screen">
+        <div class="lock-card">
+            <i class="fas fa-user-secret lock-icon"></i>
+            <h2 class="lock-title">System Lock</h2>
+            <div class="input-group">
+                <input type="password" id="app-pass" class="pass-input" placeholder="ACCESS KEY">
+                <i class="fas fa-eye toggle-pass" id="togglePass" onclick="togglePassword()"></i>
+            </div>
+            <button class="unlock-btn" onclick="checkPassword()">
+                <i class="fas fa-unlock"></i> UNLOCK
+            </button>
+            <p class="error-msg" id="error-msg">ACCESS DENIED!</p>
+        </div>
+    </div>
+
+    <!-- মেইন অ্যাপ -->
+    <div id="main-app">
+        <header><h1><i class="fas fa-network-wired"></i> CYBER WIFI</h1></header>
+
+        <main>
+            <!-- হোম পেজ -->
+            <section id="home-page" class="page active">
+                <!-- বিজ্ঞাপন কন্টেইনার -->
+                <div class="ad-container">
+                    <span class="ad-label">ADS</span>
+                    <div class="ad-scroll-wrapper">
+                        <div id="ad-slot">
+                             <script>
+                              atOptions = { 'key' : 'e91a4a48ec97b753feaaef5fb668f32d', 'format' : 'iframe', 'height' : 90, 'width' : 728, 'params' : {} };
+                            </script>
+                            <script src="https://www.highperformanceformat.com/e91a4a48ec97b753feaaef5fb668f32d/invoke.js"></script>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- স্টিকি সার্চবার -->
+                <div class="search-wrapper">
+                    <div class="search-box">
+                        <input type="text" id="wifiSearch" class="search-input" placeholder="SEARCH NETWORK...">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                </div>
+                
+                <!-- লিস্ট কন্টেইনার -->
+                <div class="loader" id="loader"><i class="fas fa-circle-notch fa-spin"></i> DECRYPTING DATA...</div>
+                
+                <div class="section-title">
+                    <span>DETECTED NETWORKS</span>
+                    <span class="result-count" id="result-count">0</span>
+                </div>
+
+                <ul class="wifi-list" id="wifi-list-container">
+                    <!-- জাভাস্ক্রিপ্ট দিয়ে লিস্ট আসবে -->
+                </ul>
+            </section>
+
+            <!-- প্রোফাইল পেজ -->
+            <section id="profile-page" class="page">
+                <div class="profile-container">
+                    <div class="profile-card">
+                        <div class="avatar-wrapper">
+                            <div class="avatar-ring"></div>
+                            <img src="https://i.postimg.cc/P5LCzMmx/IMG-20260131-105943.jpg" alt="Profile" class="avatar">
+                        </div>
+
+                        <h2 class="profile-name">Md Shihab</h2>
+                        <div class="profile-role">SYSTEM ADMIN</div>
+                        
+                        <div class="status-badge">
+                            <div class="status-dot"></div>
+                            <span>ONLINE / ACTIVE</span>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat-box">
+                                <h3 id="stat-count">0</h3>
+                                <p>NODES</p>
+                            </div>
+                            <div class="stat-box">
+                                <h3>100%</h3>
+                                <p>UPTIME</p>
+                            </div>
+                        </div>
+
+                        <!-- === নতুন: ফিডব্যাক বাটন === -->
+                        <div class="feedback-btn-wrapper">
+                            <button class="feedback-btn" onclick="openCommentModal()">
+                                <i class="fas fa-comment-dots"></i> 
+                                <span>SEND FEEDBACK</span>
+                                <span class="feedback-count" id="comment-count-badge">0</span>
+                            </button>
+                        </div>
+
+                        <button class="logout-btn" onclick="logout()">
+                            <i class="fas fa-power-off"></i> TERMINATE
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ওয়াইফাই পাসওয়ার্ড মডাল -->
+        <div id="passwordModal" class="modal-overlay">
+            <div class="modal-content">
+                <div style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 15px; text-shadow: 0 0 15px var(--secondary-color);"><i class="fas fa-key"></i></div>
+                <h3 id="modalWifiName" style="color: white; letter-spacing: 1px;">TARGET</h3>
+                <div class="password-display" id="modalPassword">1234</div>
+                <button class="copy-btn" onclick="copyFromModal()">COPY KEY</button>
+                <button class="close-btn" onclick="closePasswordModal()">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- নতুন: কমেন্ট/ফিডব্যাক মডাল -->
+        <div id="commentModal" class="modal-overlay">
+            <div class="modal-content">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px;">SYSTEM FEEDBACK</h3>
+                <p style="color: #999; font-size: 0.9rem;">অ্যাপ সম্পর্কে আপনার মতামত দিন:</p>
+                <textarea id="commentInput" class="comment-input" placeholder="কমেন্ট লিখুন..."></textarea>
+                <button class="send-btn" onclick="submitComment()">
+                    <i class="fas fa-paper-plane"></i> SEND DATA
+                </button>
+                <button class="close-btn" onclick="closeCommentModal()">CANCEL</button>
+            </div>
+        </div>
+
+        <!-- বটম নেভিগেশন -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home')">
+                <i class="fas fa-satellite-dish"></i>
+                <span>SCAN</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile')">
+                <i class="fas fa-user-astronaut"></i>
+                <span>ADMIN</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ফায়ারবেস SDK -->
+    <script type="module">
+        // সবগুলো প্রয়োজনীয় ফাংশন ইমপোর্ট করা হয়েছে
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // === ফায়ারবেস কনফিগ ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAcePspWVMCG4GYHsrj6oy3KGMLXKlgO0",
+            authDomain: "free-fire-2d12b.firebaseapp.com",
+            databaseURL: "https://free-fire-2d12b-default-rtdb.firebaseio.com",
+            projectId: "free-fire-2d12b",
+            storageBucket: "free-fire-2d12b.firebasestorage.app",
+            messagingSenderId: "593516601140",
+            appId: "1:593516601140:web:02530daa15682db5870f61"
+        };
+
+        // ফায়ারবেস ইনিশিয়ালাইজ
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const wifiRef = ref(db, 'wifi_networks');
+        const settingsRef = ref(db, 'settings/app_password');
+        const commentsRef = ref(db, 'comments');
+
+        let currentPassword = "";
+        let wifiCount = 0;
+        let globalCorrectPass = "3737";
+        window.allWifiData = []; 
+
+        // পাসওয়ার্ড লোড
+        onValue(settingsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                globalCorrectPass = data; 
+            }
+        });
+
+        // ওয়াইফাই লিস্ট লোড
+        onValue(wifiRef, (snapshot) => {
+            const listContainer = document.getElementById('wifi-list-container');
+            const loader = document.getElementById('loader');
+            const statCount = document.getElementById('stat-count');
+            const resultCount = document.getElementById('result-count');
+            
+            listContainer.innerHTML = ""; 
+            loader.style.display = 'none';
+
+            const data = snapshot.val();
+            if (data) {
+                window.allWifiData = Object.entries(data).reverse();
+                wifiCount = window.allWifiData.length;
+                statCount.innerText = wifiCount;
+                renderWifiList(window.allWifiData);
+            } else {
+                window.allWifiData = [];
+                wifiCount = 0;
+                statCount.innerText = 0;
+                resultCount.innerText = "0";
+                listContainer.innerHTML = '<p style="text-align:center; padding:20px; color:var(--text-light);"><i class="fas fa-wifi" style="font-size:2rem; margin-bottom:10px;"></i><br>NO SIGNAL FOUND.</p>';
+            }
+        });
+
+        // === কমেন্ট কাউন্টার লোড ===
+        onValue(commentsRef, (snapshot) => {
+            const data = snapshot.val();
+            let count = 0;
+            if (data) {
+                count = Object.keys(data).length;
+            }
+            document.getElementById('comment-count-badge').innerText = count;
+        });
+
+        // লিস্ট রেন্ডার
+        function renderWifiList(dataArray) {
+            const listContainer = document.getElementById('wifi-list-container');
+            const resultCount = document.getElementById('result-count');
+            
+            listContainer.innerHTML = "";
+            resultCount.innerText = dataArray.length;
+
+            if (dataArray.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; padding:20px; color:var(--text-light);">NO MATCH FOUND.</p>';
+                return;
+            }
+
+            dataArray.forEach(([key, wifi]) => {
+                const li = document.createElement('li');
+                li.className = 'wifi-item';
+                li.onclick = () => openPasswordModal(wifi.name, wifi.password);
+                
+                let iconClass = 'fa-wifi';
+                let iconColor = 'var(--primary-color)';
+                if(wifi.name.toLowerCase().includes('5g')) {
+                    iconColor = 'var(--secondary-color)';
+                }
+
+                li.innerHTML = `
+                    <div class="wifi-info">
+                        <i class="fas ${iconClass} wifi-icon" style="color: ${iconColor};"></i>
+                        <span class="wifi-name">${wifi.name}</span>
+                    </div>
+                    <button class="view-btn">VIEW</button>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        // সার্চ ফাংশন
+        const searchInput = document.getElementById('wifiSearch');
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredData = window.allWifiData.filter(([key, wifi]) => {
+                return wifi.name.toLowerCase().includes(searchTerm);
+            });
+            renderWifiList(filteredData);
+        });
+
+        // মডাল কন্ট্রোল
+        window.openPasswordModal = function(name, pass) {
+            currentPassword = pass;
+            document.getElementById('modalWifiName').innerText = name;
+            document.getElementById('modalPassword').innerText = pass;
+            document.getElementById('passwordModal').classList.add('open');
+        }
+
+        window.closePasswordModal = function() {
+            document.getElementById('passwordModal').classList.remove('open');
+        }
+
+        window.copyFromModal = function() {
+            navigator.clipboard.writeText(currentPassword).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> COPIED!';
+                btn.style.background = 'var(--secondary-color)';
+                btn.style.color = 'black';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--primary-color)';
+                    closePasswordModal();
+                }, 1000);
+            });
+        }
+
+        // === সংশোধিত কমেন্ট সাবমিট লজিক ===
+        window.openCommentModal = function() {
+            document.getElementById('commentModal').classList.add('open');
+        }
+        window.closeCommentModal = function() {
+            document.getElementById('commentModal').classList.remove('open');
+            document.getElementById('commentInput').value = "";
+        }
+        
+        window.submitComment = function() {
+            const commentText = document.getElementById('commentInput').value.trim();
+            const sendBtn = document.querySelector('.send-btn');
+
+            if(!commentText) {
+                alert("দয়া করে কিছু লিখুন!");
+                return;
+            }
+
+            // লোডিং ইফেক্ট দিন
+            const originalBtnText = sendBtn.innerHTML;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SENDING...';
+            sendBtn.disabled = true;
+
+            // Firebase এ ডাটা পুশ করা
+            push(commentsRef, {
+                text: commentText,
+                timestamp: Date.now()
+            }).then(() => {
+                alert("আপনার ফিডব্যাক পাঠানো হয়েছে!");
+                sendBtn.innerHTML = originalBtnText;
+                sendBtn.disabled = false;
+                closeCommentModal();
+            }).catch((error) => {
+                alert("ত্রুটি হয়েছে: " + error.message);
+                sendBtn.innerHTML = originalBtnText;
+                sendBtn.disabled = false;
+            });
+        }
+
+        window.verifyLogin = function(inputPass) {
+            return inputPass === globalCorrectPass;
+        }
+    </script>
+
+    <!-- সাধারণ স্ক্রিপ্ট (UI এর জন্য) -->
+    <script>
+        const SESSION_KEY = "app_authenticated";
+
+        window.onload = function() {
+            initBootSequence();
+        };
+
+        function initBootSequence() {
+            const bootScreen = document.getElementById('boot-screen');
+            const progressBar = document.getElementById('progressBar');
+            const percentageText = document.getElementById('percentageText');
+            const loadingStatus = document.getElementById('loadingStatus');
+            
+            let progress = 0;
+            const duration = 5000; 
+            const intervalTime = 50; 
+            const step = 100 / (duration / intervalTime);
+
+            const interval = setInterval(() => {
+                progress += step;
+                
+                if (progress > 100) progress = 100;
+                progressBar.style.width = `${progress}%`;
+                percentageText.innerText = `${Math.floor(progress)}%`;
+
+                if (progress < 30) loadingStatus.innerText = "LOADING KERNEL...";
+                else if (progress < 60) loadingStatus.innerText = "CONNECTING TO SATELLITE...";
+                else if (progress < 90) loadingStatus.innerText = "DECRYPTING PROTOCOLS...";
+                else loadingStatus.innerText = "ACCESS GRANTED.";
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        bootScreen.style.transition = "opacity 0.8s ease";
+                        bootScreen.style.opacity = "0";
+                        setTimeout(() => {
+                            bootScreen.style.display = 'none';
+                            checkSessionAndShowScreen();
+                        }, 800);
+                    }, 500);
+                }
+
+            }, intervalTime);
+        }
+
+        function checkSessionAndShowScreen() {
+            const isAuth = localStorage.getItem(SESSION_KEY);
+            if (isAuth === "true") showApp();
+            else showLockScreen();
+        }
+
+        function showLockScreen() {
+            document.getElementById('lock-screen').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+        }
+        function showApp() {
+            document.getElementById('lock-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'flex';
+            document.getElementById('loader').style.display = 'block';
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('app-pass');
+            const icon = document.getElementById('togglePass');
+            if (input.type === "password") {
+                input.type = "text"; icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password"; icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye');
+            }
+        }
+
+        function checkPassword() {
+            const inputPass = document.getElementById('app-pass').value;
+            const errorMsg = document.getElementById('error-msg');
+            const card = document.querySelector('.lock-card');
+
+            let isValid = false;
+            
+            if (window.verifyLogin) {
+                isValid = window.verifyLogin(inputPass);
+            } else {
+                if(inputPass === "3737") isValid = true;
+            }
+
+            if (isValid) {
+                localStorage.setItem(SESSION_KEY, "true");
+                showApp();
+                document.getElementById('app-pass').value = '';
+            } else {
+                errorMsg.style.opacity = '1';
+                card.classList.add('shake');
+                setTimeout(() => { card.classList.remove('shake'); errorMsg.style.opacity = '0'; }, 2000);
+            }
+        }
+
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            if (tabName === 'home') {
+                document.getElementById('home-page').classList.add('active');
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (tabName === 'profile') {
+                document.getElementById('profile-page').classList.add('active');
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+            }
+        }
+
+        function logout() {
+            if(confirm('TERMINATE SESSION?')) {
+                localStorage.removeItem(SESSION_KEY);
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
